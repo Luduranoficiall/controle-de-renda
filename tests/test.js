@@ -224,6 +224,10 @@ teste("nenhum travessão nos arquivos do produto", function () {
   });
 });
 
+teste("preço visível na demonstração, sempre a partir de", function () {
+  assert.ok(html.includes('a partir de <strong>R$ 67</strong>'));
+});
+
 console.log("");
 console.log(falhas === 0
   ? "Todos os " + total + " testes passaram."
