@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Controle de Renda · Luduranoficiall</title>
+<meta name="description" content="Controle de Renda Luduran: rendas recebidas e previstas por fonte, meta mensal, evolução dos últimos 12 meses, filtros, CSV e PDF. Seus dados ficam salvos apenas no seu aparelho.">
+<style>
+  :root{
+    --preto:#0a0a0a; --preto-2:#121212; --preto-3:#1b1b1b;
+    --dourado:#d4af37; --dourado-claro:#e8c96a; --dourado-escuro:#9a7b24;
+    --texto:#f2ead2; --texto-suave:#b8b09a; --borda:#2c2617;
+    --verde:#7fb069; --vermelho:#c1666b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--preto);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+  .faixa{height:4px;background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado),var(--dourado-claro),var(--dourado))}
+  .topo{max-width:1020px;margin:0 auto;padding:28px 18px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .marca{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dourado)}
+  h1{font-size:1.9rem;color:#fff;margin-top:6px}
+  h1 span{color:var(--dourado)}
+  .voltar{color:var(--texto-suave);text-decoration:none;font-size:.88rem;border:1px solid var(--borda);padding:8px 14px;border-radius:10px}
+  .voltar:hover,.voltar:focus-visible{color:var(--dourado);border-color:var(--dourado)}
+  main{max-width:1020px;margin:0 auto;padding:18px}
+  .cartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+  .cartao{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:18px}
+  .cartao .rotulo{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
+  .cartao .valor{font-size:1.45rem;font-weight:700;margin-top:6px;color:#fff;overflow-wrap:anywhere}
+  .cartao .detalhe{font-size:.82rem;color:var(--texto-suave);margin-top:2px}
+  .cartao.destaque .valor{color:var(--dourado)}
+  .cartao.verde .valor{color:var(--verde)}
+  .painel{background:var(--preto-2);border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:20px}
+  .painel h2{font-size:1.05rem;color:#fff;margin-bottom:14px}
+  .painel .ajuda{font-size:.88rem;color:var(--texto-suave);margin:-6px 0 14px}
+  form .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .campo-descricao{flex:2 1 200px}
+  .campo-data{flex:0 1 150px}
+  .campo-curto{flex:1 1 120px}
+  .campo-medio{flex:1 1 170px}
+  label{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave);display:block;margin-bottom:5px}
+  input,select{background:var(--preto-3);border:1px solid var(--borda);border-radius:10px;color:var(--texto);padding:11px 12px;font-size:.95rem;width:100%;color-scheme:dark}
+  input:focus,select:focus{outline:2px solid var(--dourado);outline-offset:1px;border-color:var(--dourado)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--dourado);outline-offset:2px}
+  .btn-principal{background:var(--dourado);color:#141414;border:none;border-radius:10px;padding:12px 20px;font-size:.95rem;font-weight:700;cursor:pointer}
+  .btn-principal:hover{background:var(--dourado-claro)}
+  .btn-cancelar{background:transparent;color:var(--texto-suave);border:1px solid var(--borda);border-radius:10px;padding:11px 16px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .btn-cancelar:hover{color:var(--vermelho);border-color:var(--vermelho)}
+  .btn-acao{background:transparent;color:var(--dourado);border:1px solid var(--dourado);border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:600;cursor:pointer}
+  .btn-acao:hover{color:var(--dourado-claro)}
+  .acoes-topo{display:flex;gap:10px;justify-content:flex-end;margin-bottom:16px;flex-wrap:wrap}
+  .mensagem{min-height:1.4em;font-size:.88rem;color:var(--dourado-claro);margin:-6px 0 12px;text-align:right}
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .filtros .campo-filtro{flex:1 1 160px;max-width:260px}
+  .resumo-periodo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.92rem;color:var(--texto-suave);margin-bottom:12px}
+  .resumo-periodo strong{color:var(--dourado)}
+  .barra-cat{margin-bottom:12px}
+  .barra-cat .info{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;margin-bottom:5px}
+  .barra-cat .info .val{color:var(--texto-suave);white-space:nowrap}
+  .barra-fundo{background:var(--preto-3);border-radius:999px;height:12px;overflow:hidden}
+  .barra-frente{background:linear-gradient(90deg,var(--dourado-escuro),var(--dourado));height:100%;border-radius:999px}
+  .barra-meta{height:16px;margin:12px 0 8px}
+  .barra-meta .barra-frente{background:linear-gradient(90deg,#4c7a3f,var(--verde))}
+  .meta-texto{font-size:.92rem;color:var(--texto-suave)}
+  .meta-texto strong{color:var(--dourado)}
+  .evolucao-wrap{overflow-x:auto;padding-top:8px}
+  .evolucao{display:flex;align-items:flex-end;gap:8px;min-width:620px;height:210px;border-bottom:1px solid var(--borda);padding:0 4px}
+  .mes-coluna{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+  .mes-valor{font-size:.68rem;color:var(--texto-suave);white-space:nowrap}
+  .mes-barra{width:min(38px,80%);min-height:3px;background:linear-gradient(180deg,var(--dourado-claro),var(--dourado-escuro));border-radius:7px 7px 0 0}
+  .mes-barra.vazia{background:var(--preto-3)}
+  .mes-rotulo{font-size:.72rem;color:var(--texto-suave);white-space:nowrap;padding-bottom:6px}
+  .tabela-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:720px}
+  th{text-align:left;color:var(--texto-suave);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--borda)}
+  td{padding:10px 6px;border-bottom:1px solid #211d12;vertical-align:top}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  td.total{font-weight:700;color:#fff}
+  td.suave{color:var(--texto-suave)}
+  .tag{display:inline-block;font-size:.72rem;border:1px solid var(--borda);border-radius:999px;padding:3px 9px;color:var(--texto-suave);white-space:nowrap;margin:1px 2px 1px 0}
+  .tag-recebido{color:var(--verde);border-color:#3c5a33}
+  .tag-previsto{color:var(--dourado-claro);border-color:var(--dourado-escuro)}
+  .acao-btn{background:none;border:none;color:var(--texto-suave);cursor:pointer;font-size:1rem;padding:4px 7px}
+  .acao-btn:hover{color:var(--dourado)}
+  .acao-btn.ok:hover{color:var(--verde)}
+  .acao-btn.perigo:hover{color:var(--vermelho)}
+  .vazio{color:var(--texto-suave);text-align:center;padding:22px 0;font-size:.92rem}
+  footer{text-align:center;color:var(--texto-suave);font-size:.82rem;padding:10px 16px 34px}
+  footer strong{color:var(--dourado)}
+  @media (max-width:640px){
+    h1{font-size:1.5rem}
+    .campo-data,.campo-curto,.campo-medio{flex:1 1 40%}
+    .filtros .campo-filtro{max-width:none}
+    .acoes-topo{justify-content:stretch}
+    .acoes-topo .btn-acao{flex:1}
+    .mensagem{text-align:left}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .faixa,.voltar,.acoes-topo,.mensagem,#painel-form,#painel-filtros,#form-meta,.acao-btn,.luduran-whats{display:none !important}
+    .painel,.cartao{border:1px solid #ccc;background:#fff;break-inside:avoid}
+    .cartao .valor,.cartao .detalhe,.painel h2,.painel .ajuda,h1,td.total,.meta-texto,.mes-valor,.mes-rotulo{color:#111 !important}
+    td,th{border-color:#ddd;color:#111}
+    .tag{color:#333;border-color:#bbb;background:#fff}
+    .barra-fundo{background:#eee}
+    .barra-frente,.barra-meta .barra-frente{background:#999}
+    .mes-barra{background:#999}
+    .evolucao{min-width:0}
+    table{min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="faixa"></div>
+<div class="topo">
+  <div>
+    <div class="marca">Luduranoficiall · Sênior Master</div>
+    <h1>Controle de <span>Renda</span></h1>
+  </div>
+  <a class="voltar" href="https://www.luduranoficiall.com/produtos">Voltar para a suíte</a>
+</div>
+<main>
+  <section class="cartoes" aria-label="Indicadores de renda">
+    <div class="cartao verde"><div class="rotulo">Recebido neste mês</div><div class="valor" id="recebido-mes">R$ 0,00</div><div class="detalhe" id="detalhe-recebido-mes">Nenhuma renda recebida</div></div>
+    <div class="cartao destaque"><div class="rotulo">Previsto neste mês</div><div class="valor" id="previsto-mes">R$ 0,00</div><div class="detalhe" id="detalhe-previsto-mes">Nenhuma renda prevista</div></div>
+    <div class="cartao"><div class="rotulo">Progresso da meta</div><div class="valor" id="progresso-meta">Sem meta</div><div class="detalhe" id="detalhe-meta">Defina uma meta mensal abaixo</div></div>
+    <div class="cartao verde"><div class="rotulo">Recebido no ano</div><div class="valor" id="recebido-ano">R$ 0,00</div><div class="detalhe" id="detalhe-media">Média mensal de R$ 0,00</div></div>
+    <div class="cartao destaque"><div class="rotulo">Melhor fonte do ano</div><div class="valor" id="melhor-fonte">Nenhuma</div><div class="detalhe" id="detalhe-melhor-fonte">Registre uma renda recebida</div></div>
+  </section>
+
+  <div class="acoes-topo">
+    <button class="btn-acao" id="btn-csv" type="button">Exportar CSV dos filtrados</button>
+    <button class="btn-acao" id="btn-imprimir" type="button">Imprimir ou salvar em PDF</button>
+  </div>
+  <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+
+  <section class="painel" id="painel-meta">
+    <h2>Meta mensal de renda</h2>
+    <p class="ajuda">A meta compara somente o que já foi recebido neste mês. Valores previstos não entram no progresso até você marcá-los como recebidos.</p>
+    <form id="form-meta">
+      <div class="linha">
+        <div class="campo-medio">
+          <label for="campo-meta">Meta mensal (R$)</label>
+          <input id="campo-meta" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex.: 5000,00">
+        </div>
+        <button class="btn-principal" type="submit">Salvar meta</button>
+        <button class="btn-cancelar" type="button" id="btn-limpar-meta">Remover meta</button>
+      </div>
+    </form>
+    <div class="barra-fundo barra-meta" id="barra-meta" role="progressbar" aria-label="Progresso da meta mensal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="barra-frente" id="barra-meta-frente" style="width:0%"></div>
+    </div>
+    <p class="meta-texto" id="meta-texto">Nenhuma meta definida.</p>
+  </section>
+
+  <section class="painel" id="painel-form">
+    <h2 id="titulo-form">Nova renda</h2>
+    <form id="form-renda">
+      <div class="linha">
+        <div class="campo-descricao">
+          <label for="campo-descricao">Descrição</label>
+          <input id="campo-descricao" type="text" placeholder="Ex.: Projeto de site do cliente" required maxlength="80" autocomplete="off">
+        </div>
+        <div class="campo-medio">
+          <label for="campo-fonte">Fonte</label>
+          <select id="campo-fonte" required></select>
+        </div>
+        <div class="campo-medio">
+          <label for="campo-valor">Valor (R$)</label>
+          <input id="campo-valor" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required>
+        </div>
+        <div class="campo-data">
+          <label for="campo-data">Data</label>
+          <input id="campo-data" type="date" required>
+        </div>
+        <div class="campo-curto">
+          <label for="campo-status">Status</label>
+          <select id="campo-status" required>
+            <option value="recebido">Recebido</option>
+            <option value="previsto">Previsto</option>
+          </select>
+        </div>
+        <div class="campo-curto">
+          <label for="campo-recorrente">Recorrente</label>
+          <select id="campo-recorrente" required>
+            <option value="nao">Não</option>
+            <option value="sim">Sim</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <button class="btn-principal" type="submit" id="btn-salvar">Adicionar renda</button>
+          <button class="btn-cancelar" type="button" id="btn-cancelar-edicao" style="display:none">Cancelar edição</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel" id="painel-filtros">
+    <h2>Filtrar rendas</h2>
+    <div class="filtros">
+      <div class="campo-filtro">
+        <label for="filtro-periodo">Período</label>
+        <select id="filtro-periodo">
+          <option value="mes" selected>Este mês</option>
+          <option value="ano">Este ano</option>
+          <option value="tudo">Tudo</option>
+        </select>
+      </div>
+      <div class="campo-filtro">
+        <label for="filtro-fonte">Fonte</label>
+        <select id="filtro-fonte"><option value="todas">Todas</option></select>
+      </div>
+      <div class="campo-filtro">
+        <label for="filtro-status">Status</label>
+        <select id="filtro-status">
+          <option value="todos">Todos</option>
+          <option value="recebido">Recebidos</option>
+          <option value="previsto">Previstos</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <h2>Renda por fonte nos filtros atuais</h2>
+    <div id="grafico-fontes"></div>
+  </section>
+
+  <section class="painel">
+    <h2>Evolução recebida nos últimos 12 meses</h2>
+    <p class="ajuda">Somente rendas marcadas como recebidas, do mês mais antigo ao mês atual.</p>
+    <div class="evolucao-wrap"><div class="evolucao" id="grafico-evolucao" role="img" aria-label="Gráfico de barras da renda recebida nos últimos 12 meses"></div></div>
+  </section>
+
+  <section class="painel">
+    <h2>Rendas registradas</h2>
+    <div class="resumo-periodo">
+      <span id="resumo-texto">Nenhuma renda no período.</span>
+      <span>Total filtrado: <strong id="resumo-total">R$ 0,00</strong></span>
+    </div>
+    <div class="tabela-wrap"><div id="lista-rendas"></div></div>
+  </section>
+</main>
+<footer>
+  <strong>Luduranoficiall</strong> · Controle de Renda · Seus dados ficam salvos apenas neste aparelho, no seu navegador. Eu não recebo nem envio esses dados para servidor algum.
+</footer>
+<script>
+/* LOGICA PURA INICIO */
+var FONTES = ["Salário", "Serviços prestados", "Vendas", "Freelance e projetos", "Aluguel recebido", "Investimentos", "Renda extra", "Outros"];
+var MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+function dois(n) { return (n < 10 ? "0" : "") + n; }
+function arredondarCentavos(valor) { return Math.round(Number(valor) * 100) / 100; }
+function dataValida(chave) {
+  if (typeof chave !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(chave)) { return false; }
+  var p = chave.split("-");
+  var ano = Number(p[0]), mes = Number(p[1]), dia = Number(p[2]);
+  if (ano < 1900 || ano > 2200 || mes < 1 || mes > 12 || dia < 1 || dia > 31) { return false; }
+  var d = new Date(Date.UTC(ano, mes - 1, dia));
+  return d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+}
+function formatarData(chave) {
+  if (!dataValida(chave)) { return ""; }
+  var p = chave.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+function sanitizarLancamento(c) {
+  if (!c || typeof c !== "object") { return null; }
+  var descricao = typeof c.descricao === "string" ? c.descricao.trim().slice(0, 80) : "";
+  var valor = Number(c.valor);
+  if (typeof c.id !== "string" || c.id.trim() === "" || descricao === "") { return null; }
+  if (FONTES.indexOf(c.fonte) < 0) { return null; }
+  if (!isFinite(valor) || valor <= 0) { return null; }
+  if (!dataValida(c.data)) { return null; }
+  if (c.status !== "recebido" && c.status !== "previsto") { return null; }
+  return {
+    id: c.id.slice(0, 80),
+    descricao: descricao,
+    fonte: c.fonte,
+    valor: arredondarCentavos(valor),
+    data: c.data,
+    status: c.status,
+    recorrente: c.recorrente === true
+  };
+}
+function sanitizarLista(lista) {
+  if (!Array.isArray(lista)) { return []; }
+  var limpa = [], vistos = {};
+  lista.forEach(function (item) {
+    var c = sanitizarLancamento(item);
+    if (c && !vistos[c.id]) { vistos[c.id] = true; limpa.push(c); }
+  });
+  return limpa;
+}
+function sanitizarMeta(valor) {
+  var n = Number(valor);
+  if (!isFinite(n) || n <= 0) { return 0; }
+  return arredondarCentavos(Math.min(n, 100000000));
+}
+function soma(lista) {
+  var total = 0;
+  (lista || []).forEach(function (c) { total += Number(c.valor) || 0; });
+  return arredondarCentavos(total);
+}
+function filtrarRendas(lista, filtros, hoje) {
+  var f = filtros || {};
+  var mes = String(hoje || "").slice(0, 7);
+  var ano = String(hoje || "").slice(0, 4);
+  return (lista || []).filter(function (c) {
+    if (f.periodo === "mes" && c.data.slice(0, 7) !== mes) { return false; }
+    if (f.periodo === "ano" && c.data.slice(0, 4) !== ano) { return false; }
+    if (f.fonte && f.fonte !== "todas" && c.fonte !== f.fonte) { return false; }
+    if (f.status && f.status !== "todos" && c.status !== f.status) { return false; }
+    return true;
+  });
+}
+function percentualMeta(recebido, meta) {
+  var m = sanitizarMeta(meta);
+  if (m === 0) { return 0; }
+  var pct = (Number(recebido) || 0) / m * 100;
+  return Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
+}
+function porFonte(lista) {
+  var mapa = {};
+  (lista || []).forEach(function (c) {
+    mapa[c.fonte] = arredondarCentavos((mapa[c.fonte] || 0) + (Number(c.valor) || 0));
+  });
+  return Object.keys(mapa).map(function (fonte) {
+    return { fonte: fonte, total: mapa[fonte] };
+  }).sort(function (a, b) {
+    if (b.total !== a.total) { return b.total - a.total; }
+    return a.fonte < b.fonte ? -1 : 1;
+  });
+}
+function resumoRenda(lista, hoje, meta) {
+  var mes = String(hoje).slice(0, 7);
+  var ano = String(hoje).slice(0, 4);
+  var numeroMes = Number(String(hoje).slice(5, 7)) || 1;
+  var doMes = (lista || []).filter(function (c) { return c.data.slice(0, 7) === mes; });
+  var doAno = (lista || []).filter(function (c) { return c.data.slice(0, 4) === ano; });
+  var recebidosMes = doMes.filter(function (c) { return c.status === "recebido"; });
+  var previstosMes = doMes.filter(function (c) { return c.status === "previsto"; });
+  var recebidosAno = doAno.filter(function (c) { return c.status === "recebido"; });
+  var fontesAno = porFonte(recebidosAno);
+  var recebidoMes = soma(recebidosMes);
+  var recebidoAno = soma(recebidosAno);
+  return {
+    recebidoMes: recebidoMes,
+    previstoMes: soma(previstosMes),
+    quantidadeRecebidosMes: recebidosMes.length,
+    quantidadePrevistosMes: previstosMes.length,
+    recebidoAno: recebidoAno,
+    mediaMensal: arredondarCentavos(recebidoAno / numeroMes),
+    melhorFonte: fontesAno.length ? fontesAno[0] : null,
+    meta: sanitizarMeta(meta),
+    percentualMeta: percentualMeta(recebidoMes, meta),
+    faltaMeta: sanitizarMeta(meta) > 0 ? arredondarCentavos(Math.max(0, sanitizarMeta(meta) - recebidoMes)) : 0
+  };
+}
+function evolucao12Meses(lista, hoje) {
+  var ano = Number(String(hoje).slice(0, 4));
+  var mes = Number(String(hoje).slice(5, 7));
+  var resultado = [];
+  for (var i = 11; i >= 0; i--) {
+    var indice = ano * 12 + (mes - 1) - i;
+    var a = Math.floor(indice / 12);
+    var m = indice - a * 12 + 1;
+    var chave = a + "-" + dois(m);
+    var doMes = (lista || []).filter(function (c) { return c.data.slice(0, 7) === chave; });
+    resultado.push({
+      chave: chave,
+      rotulo: MESES_CURTOS[m - 1] + "/" + String(a).slice(2),
+      recebido: soma(doMes.filter(function (c) { return c.status === "recebido"; })),
+      previsto: soma(doMes.filter(function (c) { return c.status === "previsto"; }))
+    });
+  }
+  return resultado;
+}
+function ordenarRendas(lista) {
+  return (lista || []).slice().sort(function (a, b) {
+    if (a.data !== b.data) { return a.data > b.data ? -1 : 1; }
+    if (a.status !== b.status) { return a.status === "recebido" ? -1 : 1; }
+    return a.id < b.id ? -1 : 1;
+  });
+}
+function escaparCSV(valor) {
+  var texto = String(valor === null || valor === undefined ? "" : valor);
+  if (/^[=+\-@\t\r]/.test(texto)) { texto = "'" + texto; }
+  if (/[";\r\n]/.test(texto)) { return '"' + texto.replace(/"/g, '""') + '"'; }
+  return texto;
+}
+function gerarCSV(lista) {
+  var linhas = [["Data", "Descrição", "Fonte", "Status", "Recorrente", "Valor"].map(escaparCSV).join(";")];
+  ordenarRendas(lista).forEach(function (c) {
+    linhas.push([
+      formatarData(c.data),
+      c.descricao,
+      c.fonte,
+      c.status === "recebido" ? "Recebido" : "Previsto",
+      c.recorrente ? "Sim" : "Não",
+      Number(c.valor).toFixed(2).replace(".", ",")
+    ].map(escaparCSV).join(";"));
+  });
+  return linhas.join("\r\n") + "\r\n";
+}
+/* LOGICA PURA FIM */
+
+  var CHAVE = "luduran_controle_renda_v1";
+  var CHAVE_META = "luduran_controle_renda_meta_v1";
+  var rendas = carregar();
+  var metaMensal = carregarMeta();
+  var editandoId = null;
+
+  function carregar() {
+    try {
+      var bruto = localStorage.getItem(CHAVE);
+      return bruto ? sanitizarLista(JSON.parse(bruto)) : [];
+    } catch (e) { return []; }
+  }
+  function carregarMeta() {
+    try { return sanitizarMeta(localStorage.getItem(CHAVE_META)); } catch (e) { return 0; }
+  }
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(rendas)); } catch (e) { avisar("Não consegui salvar neste navegador. Confira o espaço e as permissões do aparelho."); }
+  }
+  function salvarMeta() {
+    try {
+      if (metaMensal > 0) { localStorage.setItem(CHAVE_META, String(metaMensal)); }
+      else { localStorage.removeItem(CHAVE_META); }
+    } catch (e) { avisar("Não consegui salvar a meta neste navegador."); }
+  }
+  function moeda(valor) { return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function moedaCurta(valor) {
+    if (!valor) { return "R$ 0"; }
+    return "R$ " + Math.round(valor).toLocaleString("pt-BR");
+  }
+  function chaveHoje() {
+    var d = new Date();
+    return d.getFullYear() + "-" + dois(d.getMonth() + 1) + "-" + dois(d.getDate());
+  }
+  function avisar(texto) { document.getElementById("mensagem").textContent = texto || ""; }
+  function novoId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") { return window.crypto.randomUUID(); }
+    return Date.now() + "-" + Math.floor(Math.random() * 1000000);
+  }
+  function montarFontes() {
+    var form = document.getElementById("campo-fonte");
+    var filtro = document.getElementById("filtro-fonte");
+    FONTES.forEach(function (fonte) {
+      var a = document.createElement("option"); a.value = fonte; a.textContent = fonte; form.appendChild(a);
+      var b = document.createElement("option"); b.value = fonte; b.textContent = fonte; filtro.appendChild(b);
+    });
+  }
+  function filtrosAtuais() {
+    return {
+      periodo: document.getElementById("filtro-periodo").value,
+      fonte: document.getElementById("filtro-fonte").value,
+      status: document.getElementById("filtro-status").value
+    };
+  }
+  function limparForm() {
+    document.getElementById("campo-descricao").value = "";
+    document.getElementById("campo-valor").value = "";
+    document.getElementById("campo-data").value = chaveHoje();
+    document.getElementById("campo-status").value = "recebido";
+    document.getElementById("campo-recorrente").value = "nao";
+  }
+  function sairModoEdicao() {
+    editandoId = null;
+    document.getElementById("titulo-form").textContent = "Nova renda";
+    document.getElementById("btn-salvar").textContent = "Adicionar renda";
+    document.getElementById("btn-cancelar-edicao").style.display = "none";
+  }
+  function cancelarEdicao() { sairModoEdicao(); limparForm(); avisar(""); }
+
+  document.getElementById("form-renda").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var registro = sanitizarLancamento({
+      id: editandoId || novoId(),
+      descricao: document.getElementById("campo-descricao").value,
+      fonte: document.getElementById("campo-fonte").value,
+      valor: parseFloat(document.getElementById("campo-valor").value),
+      data: document.getElementById("campo-data").value,
+      status: document.getElementById("campo-status").value,
+      recorrente: document.getElementById("campo-recorrente").value === "sim"
+    });
+    if (!registro) { avisar("Confira a descrição, a fonte, um valor maior que zero e uma data válida."); return; }
+    if (editandoId) {
+      rendas = rendas.map(function (c) { return c.id === editandoId ? registro : c; });
+      sairModoEdicao();
+      avisar("Renda atualizada.");
+    } else {
+      rendas.push(registro);
+      avisar("Renda adicionada.");
+    }
+    salvar(); limparForm(); renderizar();
+  });
+  document.getElementById("form-meta").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    metaMensal = sanitizarMeta(document.getElementById("campo-meta").value);
+    salvarMeta(); renderizar();
+    avisar(metaMensal > 0 ? "Meta mensal salva." : "Informe uma meta maior que zero ou use Remover meta.");
+  });
+  document.getElementById("btn-limpar-meta").addEventListener("click", function () {
+    metaMensal = 0;
+    document.getElementById("campo-meta").value = "";
+    salvarMeta(); renderizar(); avisar("Meta removida.");
+  });
+  document.getElementById("btn-cancelar-edicao").addEventListener("click", cancelarEdicao);
+  document.getElementById("btn-imprimir").addEventListener("click", function () { window.print(); });
+  document.getElementById("btn-csv").addEventListener("click", function () {
+    var lista = filtrarRendas(rendas, filtrosAtuais(), chaveHoje());
+    if (lista.length === 0) { avisar("Nenhuma renda nos filtros atuais para exportar."); return; }
+    var conteudo = "\uFEFF" + gerarCSV(lista);
+    var url = URL.createObjectURL(new Blob([conteudo], { type: "text/csv;charset=utf-8" }));
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "controle-de-renda-" + chaveHoje() + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    avisar("CSV gerado com as rendas dos filtros atuais.");
+  });
+  ["filtro-periodo", "filtro-fonte", "filtro-status"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", function () { avisar(""); renderizar(); });
+  });
+
+  function editar(id) {
+    var alvo = null;
+    rendas.forEach(function (c) { if (c.id === id) { alvo = c; } });
+    if (!alvo) { return; }
+    editandoId = id;
+    document.getElementById("campo-descricao").value = alvo.descricao;
+    document.getElementById("campo-fonte").value = alvo.fonte;
+    document.getElementById("campo-valor").value = alvo.valor;
+    document.getElementById("campo-data").value = alvo.data;
+    document.getElementById("campo-status").value = alvo.status;
+    document.getElementById("campo-recorrente").value = alvo.recorrente ? "sim" : "nao";
+    document.getElementById("titulo-form").textContent = "Editar renda";
+    document.getElementById("btn-salvar").textContent = "Salvar alterações";
+    document.getElementById("btn-cancelar-edicao").style.display = "inline-block";
+    document.getElementById("painel-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("campo-descricao").focus();
+  }
+  function excluir(id) {
+    rendas = rendas.filter(function (c) { return c.id !== id; });
+    if (editandoId === id) { cancelarEdicao(); }
+    salvar(); renderizar(); avisar("Renda excluída.");
+  }
+  function alternarRecebido(id) {
+    rendas = rendas.map(function (c) {
+      if (c.id === id) { c.status = c.status === "recebido" ? "previsto" : "recebido"; }
+      return c;
+    });
+    salvar(); renderizar();
+  }
+  function vazio(texto) {
+    var p = document.createElement("p"); p.className = "vazio"; p.textContent = texto; return p;
+  }
+
+  function renderizar() {
+    var hoje = chaveHoje();
+    var r = resumoRenda(rendas, hoje, metaMensal);
+    document.getElementById("recebido-mes").textContent = moeda(r.recebidoMes);
+    document.getElementById("detalhe-recebido-mes").textContent = r.quantidadeRecebidosMes === 0 ? "Nenhuma renda recebida" : r.quantidadeRecebidosMes + (r.quantidadeRecebidosMes === 1 ? " lançamento recebido" : " lançamentos recebidos");
+    document.getElementById("previsto-mes").textContent = moeda(r.previstoMes);
+    document.getElementById("detalhe-previsto-mes").textContent = r.quantidadePrevistosMes === 0 ? "Nenhuma renda prevista" : r.quantidadePrevistosMes + (r.quantidadePrevistosMes === 1 ? " lançamento previsto" : " lançamentos previstos");
+    document.getElementById("progresso-meta").textContent = r.meta > 0 ? String(r.percentualMeta).replace(".", ",") + "%" : "Sem meta";
+    document.getElementById("detalhe-meta").textContent = r.meta > 0 ? "Meta de " + moeda(r.meta) : "Defina uma meta mensal abaixo";
+    document.getElementById("recebido-ano").textContent = moeda(r.recebidoAno);
+    document.getElementById("detalhe-media").textContent = "Média mensal de " + moeda(r.mediaMensal);
+    document.getElementById("melhor-fonte").textContent = r.melhorFonte ? r.melhorFonte.fonte : "Nenhuma";
+    document.getElementById("detalhe-melhor-fonte").textContent = r.melhorFonte ? moeda(r.melhorFonte.total) + " recebidos no ano" : "Registre uma renda recebida";
+
+    var barra = document.getElementById("barra-meta");
+    barra.setAttribute("aria-valuenow", String(r.percentualMeta));
+    document.getElementById("barra-meta-frente").style.width = r.percentualMeta + "%";
+    var metaTexto = document.getElementById("meta-texto");
+    metaTexto.innerHTML = "";
+    if (r.meta === 0) {
+      metaTexto.textContent = "Nenhuma meta definida. Escolha um valor mensal para acompanhar seu avanço.";
+    } else if (r.faltaMeta > 0) {
+      metaTexto.appendChild(document.createTextNode("Você recebeu "));
+      var forte = document.createElement("strong"); forte.textContent = moeda(r.recebidoMes); metaTexto.appendChild(forte);
+      metaTexto.appendChild(document.createTextNode(" de " + moeda(r.meta) + ". Faltam " + moeda(r.faltaMeta) + " para bater a meta."));
+    } else {
+      metaTexto.textContent = "Meta batida neste mês. Você recebeu " + moeda(r.recebidoMes) + " para uma meta de " + moeda(r.meta) + ".";
+    }
+
+    var lista = filtrarRendas(rendas, filtrosAtuais(), hoje);
+    document.getElementById("resumo-total").textContent = moeda(soma(lista));
+    document.getElementById("resumo-texto").textContent = lista.length === 0 ? "Nenhuma renda nos filtros atuais." : lista.length + (lista.length === 1 ? " renda nos filtros atuais." : " rendas nos filtros atuais.");
+
+    var grafico = document.getElementById("grafico-fontes");
+    grafico.innerHTML = "";
+    var fontes = porFonte(lista);
+    if (fontes.length === 0) {
+      grafico.appendChild(vazio("Nenhuma renda nos filtros atuais. Registre uma renda para ver de onde o dinheiro vem."));
+    } else {
+      var maior = fontes[0].total;
+      fontes.forEach(function (item) {
+        var bloco = document.createElement("div"); bloco.className = "barra-cat";
+        var info = document.createElement("div"); info.className = "info";
+        var nome = document.createElement("span"); nome.textContent = item.fonte;
+        var val = document.createElement("span"); val.className = "val"; val.textContent = moeda(item.total);
+        info.appendChild(nome); info.appendChild(val);
+        var fundo = document.createElement("div"); fundo.className = "barra-fundo";
+        var frente = document.createElement("div"); frente.className = "barra-frente";
+        frente.style.width = Math.max(maior > 0 ? Math.round(item.total / maior * 100) : 0, 2) + "%";
+        fundo.appendChild(frente); bloco.appendChild(info); bloco.appendChild(fundo);
+        grafico.appendChild(bloco);
+      });
+    }
+
+    var evolucaoEl = document.getElementById("grafico-evolucao");
+    evolucaoEl.innerHTML = "";
+    var meses = evolucao12Meses(rendas, hoje);
+    var maiorMes = 0;
+    meses.forEach(function (m) { if (m.recebido > maiorMes) { maiorMes = m.recebido; } });
+    meses.forEach(function (m) {
+      var coluna = document.createElement("div"); coluna.className = "mes-coluna";
+      coluna.title = m.rotulo + ": " + moeda(m.recebido) + " recebidos";
+      var valor = document.createElement("div"); valor.className = "mes-valor"; valor.textContent = moedaCurta(m.recebido);
+      var barraMes = document.createElement("div");
+      barraMes.className = "mes-barra" + (m.recebido > 0 ? "" : " vazia");
+      barraMes.style.height = (maiorMes > 0 && m.recebido > 0 ? Math.max(Math.round(m.recebido / maiorMes * 135), 6) : 3) + "px";
+      var rotulo = document.createElement("div"); rotulo.className = "mes-rotulo"; rotulo.textContent = m.rotulo;
+      coluna.appendChild(valor); coluna.appendChild(barraMes); coluna.appendChild(rotulo);
+      evolucaoEl.appendChild(coluna);
+    });
+
+    var listaEl = document.getElementById("lista-rendas");
+    listaEl.innerHTML = "";
+    var ordenada = ordenarRendas(lista);
+    if (ordenada.length === 0) {
+      listaEl.appendChild(vazio(rendas.length === 0 ? "Seu controle está vazio por enquanto. Adicione a primeira renda acima e veja os indicadores ganharem vida." : "Nenhuma renda encontrada com esses filtros. Troque o período, a fonte ou o status para conferir outros lançamentos."));
+      return;
+    }
+    var tabela = document.createElement("table");
+    var cabecalho = document.createElement("thead");
+    var trCab = document.createElement("tr");
+    ["Data", "Descrição", "Fonte", "Status", "Valor", "Ações"].forEach(function (titulo, indice) {
+      var th = document.createElement("th");
+      th.scope = "col";
+      if (indice === 4) { th.className = "num"; }
+      th.textContent = titulo;
+      trCab.appendChild(th);
+    });
+    cabecalho.appendChild(trCab); tabela.appendChild(cabecalho);
+    var corpo = document.createElement("tbody");
+    ordenada.forEach(function (c) {
+      var tr = document.createElement("tr");
+      var tdData = document.createElement("td"); tdData.textContent = formatarData(c.data);
+      var tdDesc = document.createElement("td"); tdDesc.textContent = c.descricao;
+      var tdFonte = document.createElement("td"); tdFonte.className = "suave"; tdFonte.textContent = c.fonte;
+      var tdStatus = document.createElement("td");
+      var tag = document.createElement("span");
+      tag.className = "tag " + (c.status === "recebido" ? "tag-recebido" : "tag-previsto");
+      tag.textContent = c.status === "recebido" ? "Recebido" : "Previsto";
+      tdStatus.appendChild(tag);
+      if (c.recorrente) {
+        var tagRec = document.createElement("span"); tagRec.className = "tag"; tagRec.textContent = "Recorrente";
+        tdStatus.appendChild(tagRec);
+      }
+      var tdValor = document.createElement("td"); tdValor.className = "num total"; tdValor.textContent = moeda(c.valor);
+      var tdAcao = document.createElement("td"); tdAcao.style.whiteSpace = "nowrap";
+      var btnStatus = document.createElement("button");
+      btnStatus.type = "button"; btnStatus.className = "acao-btn ok";
+      btnStatus.textContent = c.status === "recebido" ? "↩" : "✓";
+      btnStatus.title = c.status === "recebido" ? "Voltar para previsto" : "Marcar como recebido";
+      btnStatus.setAttribute("aria-label", btnStatus.title + ": " + c.descricao);
+      btnStatus.addEventListener("click", function () { alternarRecebido(c.id); });
+      var btnEditar = document.createElement("button");
+      btnEditar.type = "button"; btnEditar.className = "acao-btn"; btnEditar.textContent = "✎"; btnEditar.title = "Editar renda";
+      btnEditar.setAttribute("aria-label", "Editar renda: " + c.descricao);
+      btnEditar.addEventListener("click", function () { editar(c.id); });
+      var btnExcluir = document.createElement("button");
+      btnExcluir.type = "button"; btnExcluir.className = "acao-btn perigo"; btnExcluir.textContent = "×"; btnExcluir.title = "Excluir renda";
+      btnExcluir.setAttribute("aria-label", "Excluir renda: " + c.descricao);
+      btnExcluir.addEventListener("click", function () { excluir(c.id); });
+      tdAcao.appendChild(btnStatus); tdAcao.appendChild(btnEditar); tdAcao.appendChild(btnExcluir);
+      tr.appendChild(tdData); tr.appendChild(tdDesc); tr.appendChild(tdFonte);
+      tr.appendChild(tdStatus); tr.appendChild(tdValor); tr.appendChild(tdAcao);
+      corpo.appendChild(tr);
+    });
+    tabela.appendChild(corpo);
+    listaEl.appendChild(tabela);
+  }
+
+  montarFontes();
+  document.getElementById("campo-data").value = chaveHoje();
+  document.getElementById("campo-meta").value = metaMensal > 0 ? metaMensal : "";
+  renderizar();
+</script>
+<!-- Botão de contato WhatsApp da Luduranoficiall -->
+<style>
+.luduran-whats{position:fixed;right:18px;bottom:18px;z-index:9999;display:inline-flex;align-items:center;gap:9px;background:#25d366;color:#ffffff;font-family:inherit;font-size:14px;font-weight:600;line-height:1;text-decoration:none;padding:13px 19px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:background .2s ease,transform .2s ease}
+.luduran-whats:hover{background:#1eb85a;transform:translateY(-1px)}
+.luduran-whats svg{width:21px;height:21px;fill:#ffffff;flex:none}
+@media (max-width:520px){.luduran-whats{padding:14px;border-radius:50%}.luduran-whats span{display:none}}
+</style>
+<a class="luduran-whats" href="https://wa.me/5512996262600?text=Ol%C3%A1!%20Testei%20o%20Controle%20de%20Renda%20e%20quero%20saber%20mais." target="_blank" rel="noopener" aria-label="Falar com a Luduran no WhatsApp">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+<span>Falar com a Luduran</span>
+</a>
+</body>
+</html>
